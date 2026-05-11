@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  Image,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
@@ -54,6 +55,9 @@ export default function FoodDetailScreen({ navigation, route }: FoodDetailScreen
           <Text style={styles.foodOrigin}>🌍 {food.origin}</Text>
           <Text style={styles.foodDescription}>{food.description}</Text>
         </View>
+        {food.image && (
+          <Image source={food.image} style={styles.heroImage} />
+        )}
       </View>
 
       {/* Quick Info Cards */}
@@ -197,9 +201,19 @@ const styles = StyleSheet.create({
     paddingTop: 24,
     paddingBottom: 38,
     paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   heroContent: {
     flex: 1,
+  },
+  heroImage: {
+    width: 100,
+    height: 100,
+    borderRadius: 16,
+    marginLeft: 16,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.2)',
   },
   categoryBadge: {
     alignSelf: 'flex-start',

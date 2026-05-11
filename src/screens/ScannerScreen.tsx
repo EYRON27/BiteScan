@@ -13,7 +13,7 @@ import { CameraView, useCameraPermissions, BarcodeScanningResult } from 'expo-ca
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { getFoodById } from '../data/foodDatabase';
-import { identifyFoodFromBase64 } from '../services/visionApi';
+import { findBestLocalMatch } from '../services/imageHash';
 
 type ScannerScreenProps = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'Scanner'>;
@@ -42,6 +42,13 @@ export default function ScannerScreen({ navigation }: ScannerScreenProps) {
 
   const handleBarCodeScanned = ({ type, data }: BarcodeScanningResult) => {
     if (scanned) return;
+
+    // Silently ignore QR codes that are clearly not food codes
+    // (URLs, links, deep-links like exp://, http://, etc.)
+    if (/^(https?|exp|mailto|tel|sms|geo):\/\//i.test(data) || data.startsWith('www.')) {
+      return;
+    }
+
     setScanned(true);
     Vibration.vibrate(100);
 
@@ -68,18 +75,31 @@ export default function ScannerScreen({ navigation }: ScannerScreenProps) {
   };
 
   const capturePhoto = async () => {
-    if (!cameraRef.current || capturing) return;
+    console.log('[Scanner] capturePhoto called, ref:', !!cameraRef.current, 'capturing:', capturing);
+    if (!cameraRef.current) {
+      Alert.alert('Camera Error', 'Camera is not ready. Please wait a moment and try again.');
+      return;
+    }
+    if (capturing) return;
     setCapturing(true);
     try {
-      const photo = await cameraRef.current.takePictureAsync({ base64: true, quality: 0.6 });
-      if (!photo?.base64) throw new Error('No image data captured.');
-      const food = await identifyFoodFromBase64(photo.base64);
-      if (food) {
-        navigation.replace('FoodDetail', { foodId: food.id });
+      console.log('[Scanner] Taking picture...');
+      const photo = await cameraRef.current.takePictureAsync({ quality: 0.6 });
+      console.log('[Scanner] Photo taken, uri:', photo?.uri?.substring(0, 80));
+      if (!photo?.uri) throw new Error('No image data captured.');
+
+      // Use local image hash matching (fully offline)
+      console.log('[Scanner] Starting local match...');
+      const match = await findBestLocalMatch(photo.uri);
+      console.log('[Scanner] Match result:', match?.food?.name, 'confidence:', match?.confidence);
+
+      if (match) {
+        Vibration.vibrate(100);
+        navigation.replace('FoodDetail', { foodId: match.food.id });
       } else {
         Alert.alert(
           'Food Not Recognized',
-          'Could not identify this food. Try a clearer, well-lit photo — or browse the database manually.',
+          'Could not match this food to any item in the database. Try a clearer, well-lit photo of a known dish — or browse the database manually.',
           [
             { text: 'Try Again' },
             { text: 'Browse Database', onPress: () => navigation.replace('Database') },
@@ -87,9 +107,10 @@ export default function ScannerScreen({ navigation }: ScannerScreenProps) {
         );
       }
     } catch (err: any) {
+      console.error('[Scanner] capturePhoto error:', err);
       Alert.alert(
-        'Error',
-        err?.message ?? 'Something went wrong. Check your internet connection and API key in src/config.ts.'
+        'Recognition Error',
+        err?.message ?? 'Something went wrong while identifying the food.'
       );
     } finally {
       setCapturing(false);
@@ -232,7 +253,7 @@ export default function ScannerScreen({ navigation }: ScannerScreenProps) {
       {capturing && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color="#52B788" />
-          <Text style={styles.loadingText}>Analyzing food image…</Text>
+          <Text style={styles.loadingText}>Matching food image…</Text>
         </View>
       )}
     </View>

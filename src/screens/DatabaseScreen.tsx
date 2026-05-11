@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   ListRenderItemInfo,
   ScrollView,
   StatusBar,
+  Image,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList, FoodItem } from '../types';
@@ -56,8 +57,15 @@ export default function DatabaseScreen({ navigation }: DatabaseScreenProps) {
 
         {/* Card body */}
         <View style={styles.cardBody}>
-          <Text style={styles.cardName}>{item.name}</Text>
-          <Text style={styles.cardDesc} numberOfLines={2}>{item.description}</Text>
+          <View style={styles.cardBodyRow}>
+            <View style={styles.cardBodyText}>
+              <Text style={styles.cardName}>{item.name}</Text>
+              <Text style={styles.cardDesc} numberOfLines={2}>{item.description}</Text>
+            </View>
+            {item.image && (
+              <Image source={item.image} style={styles.cardImage} />
+            )}
+          </View>
           <View style={styles.metaRow}>
             <View style={styles.metaPill}>
               <Text style={styles.metaPillText}>{item.origin}</Text>
@@ -300,6 +308,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 12,
     paddingTop: 2,
+  },
+  cardBodyRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  cardBodyText: {
+    flex: 1,
+  },
+  cardImage: {
+    width: 56,
+    height: 56,
+    borderRadius: 10,
+    marginLeft: 10,
+    marginTop: 2,
   },
   cardName: {
     fontSize: 17,

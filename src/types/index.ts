@@ -1,3 +1,5 @@
+import { ImageSourcePropType } from 'react-native';
+
 export interface FoodItem {
   id: string;
   name: string;
@@ -12,6 +14,8 @@ export interface FoodItem {
   difficulty: 'Easy' | 'Medium' | 'Hard';
   /** Keywords used to match Google Vision API labels to this food item */
   tags: string[];
+  /** Optional locally-bundled reference image for visual recognition */
+  image?: ImageSourcePropType;
 }
 
 export type RootStackParamList = {
