@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   StatusBar,
   SafeAreaView,
   ScrollView,
+  Image,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
@@ -104,7 +105,12 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                 onPress={() => navigation.navigate('FoodDetail', { foodId: item.id })}
                 activeOpacity={0.88}
               >
-                <View style={[styles.featuredAccent, { backgroundColor: color }]} />
+                {item.image && (
+                  <Image source={item.image} style={styles.featuredImage} />
+                )}
+                {!item.image && (
+                  <View style={[styles.featuredAccent, { backgroundColor: color }]} />
+                )}
                 <View style={styles.featuredBody}>
                   <Text style={styles.featuredName}>{item.name}</Text>
                   <Text style={styles.featuredMeta}>{item.origin}  |  {item.cookTime}</Text>
@@ -338,6 +344,13 @@ const styles = StyleSheet.create({
   featuredAccent: {
     width: 5,
     alignSelf: 'stretch',
+  },
+  featuredImage: {
+    width: 64,
+    height: 64,
+    borderRadius: 12,
+    marginLeft: 12,
+    marginVertical: 10,
   },
   featuredBody: {
     flex: 1,

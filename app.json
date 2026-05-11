@@ -36,7 +36,8 @@
         {
           "cameraPermission": "BiteScan uses your camera to scan QR codes and barcodes on food items to retrieve cooking instructions."
         }
-      ]
+      ],
+      "expo-asset"
     ]
   }
 }
