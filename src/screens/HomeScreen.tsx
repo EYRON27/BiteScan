@@ -29,19 +29,12 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor="#1B4332" />
+      <StatusBar barStyle="dark-content" backgroundColor="#E8E8E8" />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <View>
-            <Text style={styles.appTitle}>BiteScan</Text>
-            <Text style={styles.appSubtitle}>Scan. Cook. Enjoy.</Text>
-          </View>
-          <View style={styles.logoBadge}>
-            <Text style={styles.logoText}>BS</Text>
-          </View>
-        </View>
+      {/* MIT App Inventor-style Title Bar */}
+      <View style={styles.titleBar}>
+        <Text style={styles.titleBarText}>BiteScan</Text>
+        <Text style={styles.titleBarSub}>Scan. Cook. Enjoy.</Text>
       </View>
 
       <ScrollView
@@ -49,50 +42,52 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Scan Card */}
-        <View style={styles.scanCard}>
-          <Text style={styles.scanCardEyebrow}>READY TO COOK?</Text>
-          <Text style={styles.scanCardTitle}>{'Scan your food\nor browse recipes'}</Text>
+        {/* Main Action Buttons — MIT App Inventor style: blocky, rectangular */}
+        <View style={styles.mainButtonsSection}>
+          <TouchableOpacity
+            style={styles.primaryBtn}
+            onPress={() => navigation.navigate('Scanner')}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.primaryBtnText}>📷  Scan Now</Text>
+          </TouchableOpacity>
 
-          <View style={styles.scanBtnRow}>
-            <TouchableOpacity
-              style={styles.scanBtn}
-              onPress={() => navigation.navigate('Scanner')}
-              activeOpacity={0.88}
-            >
-              <Text style={styles.scanBtnText}>Scan Now</Text>
-            </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.secondaryBtn}
+            onPress={() => navigation.navigate('Database')}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.secondaryBtnText}>📖  Browse Recipes</Text>
+          </TouchableOpacity>
+        </View>
 
-            <TouchableOpacity
-              style={styles.browseBtn}
-              onPress={() => navigation.navigate('Database')}
-              activeOpacity={0.88}
-            >
-              <Text style={styles.browseBtnText}>Browse All</Text>
-            </TouchableOpacity>
+        {/* Stats Table — MIT App Inventor-style labeled boxes */}
+        <View style={styles.labelBox}>
+          <Text style={styles.labelBoxTitle}>App Info</Text>
+          <View style={styles.statsRow}>
+            <View style={styles.statCell}>
+              <Text style={styles.statNumber}>{FOOD_DATABASE.length}</Text>
+              <Text style={styles.statLabel}>Recipes</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statCell}>
+              <Text style={styles.statNumber}>{categories.length}</Text>
+              <Text style={styles.statLabel}>Categories</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statCell}>
+              <Text style={styles.statNumber}>100%</Text>
+              <Text style={styles.statLabel}>Offline</Text>
+            </View>
           </View>
         </View>
 
-        {/* Stats Row */}
-        <View style={styles.statsRow}>
-          {[
-            { num: String(FOOD_DATABASE.length), label: 'Recipes' },
-            { num: String(categories.length), label: 'Categories' },
-            { num: '100%', label: 'Offline' },
-          ].map(({ num, label }) => (
-            <View key={label} style={styles.statCard}>
-              <Text style={styles.statNumber}>{num}</Text>
-              <Text style={styles.statLabel}>{label}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Featured Recipes */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Featured Recipes</Text>
+        {/* Featured Recipes — MIT App Inventor list view style */}
+        <View style={styles.labelBox}>
+          <View style={styles.labelBoxHeader}>
+            <Text style={styles.labelBoxTitle}>Featured Recipes</Text>
             <TouchableOpacity onPress={() => navigation.navigate('Database')}>
-              <Text style={styles.seeAll}>See all</Text>
+              <Text style={styles.seeAllLink}>See All »</Text>
             </TouchableOpacity>
           </View>
 
@@ -101,49 +96,47 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
             return (
               <TouchableOpacity
                 key={item.id}
-                style={styles.featuredCard}
+                style={styles.listItem}
                 onPress={() => navigation.navigate('FoodDetail', { foodId: item.id })}
-                activeOpacity={0.88}
+                activeOpacity={0.75}
               >
                 {item.image && (
-                  <Image source={item.image} style={styles.featuredImage} />
+                  <Image source={item.image} style={styles.listItemImage} />
                 )}
                 {!item.image && (
-                  <View style={[styles.featuredAccent, { backgroundColor: color }]} />
+                  <View style={[styles.listItemColorBlock, { backgroundColor: color }]} />
                 )}
-                <View style={styles.featuredBody}>
-                  <Text style={styles.featuredName}>{item.name}</Text>
-                  <Text style={styles.featuredMeta}>{item.origin}  |  {item.cookTime}</Text>
+                <View style={styles.listItemBody}>
+                  <Text style={styles.listItemName}>{item.name}</Text>
+                  <Text style={styles.listItemMeta}>{item.origin}  |  {item.cookTime}</Text>
                 </View>
-                <View style={[styles.featuredBadge, { backgroundColor: color + '22' }]}>
-                  <Text style={[styles.featuredBadgeText, { color }]}>{item.difficulty}</Text>
+                <View style={[styles.diffTag, { backgroundColor: color }]}>
+                  <Text style={styles.diffTagText}>{item.difficulty}</Text>
                 </View>
               </TouchableOpacity>
             );
           })}
         </View>
 
-        {/* How It Works */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>How It Works</Text>
-          <View style={styles.stepsCard}>
-            {[
-              { step: '1', label: 'Open BiteScan', desc: 'Launch the app on your device.' },
-              { step: '2', label: 'Tap Scan Now', desc: 'Activate your camera.' },
-              { step: '3', label: 'Point at food', desc: 'Scan a QR code, barcode, or food photo.' },
-              { step: '4', label: 'Cook away!', desc: 'Follow the step-by-step recipe.' },
-            ].map(({ step, label, desc }, i, arr) => (
-              <View key={step} style={[styles.stepRow, i < arr.length - 1 && styles.stepRowBorder]}>
-                <View style={styles.stepCircle}>
-                  <Text style={styles.stepNumber}>{step}</Text>
-                </View>
-                <View style={styles.stepText}>
-                  <Text style={styles.stepLabel}>{label}</Text>
-                  <Text style={styles.stepDesc}>{desc}</Text>
-                </View>
+        {/* How It Works — MIT App Inventor step-by-step list */}
+        <View style={styles.labelBox}>
+          <Text style={styles.labelBoxTitle}>How It Works</Text>
+          {[
+            { step: '1', label: 'Open BiteScan', desc: 'Launch the app on your device.' },
+            { step: '2', label: 'Tap Scan Now', desc: 'Activate your camera.' },
+            { step: '3', label: 'Point at food', desc: 'Scan a QR code, barcode, or food photo.' },
+            { step: '4', label: 'Cook away!', desc: 'Follow the step-by-step recipe.' },
+          ].map(({ step, label, desc }, i, arr) => (
+            <View key={step} style={[styles.stepRow, i < arr.length - 1 && styles.stepRowBorder]}>
+              <View style={styles.stepNumBox}>
+                <Text style={styles.stepNum}>{step}</Text>
               </View>
-            ))}
-          </View>
+              <View style={styles.stepTextBlock}>
+                <Text style={styles.stepLabel}>{label}</Text>
+                <Text style={styles.stepDesc}>{desc}</Text>
+              </View>
+            </View>
+          ))}
         </View>
 
         <Text style={styles.footer}>BiteScan - Offline Kitchen Assistant</Text>
@@ -155,284 +148,225 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#1B4332',
+    backgroundColor: '#E8E8E8',
   },
 
-  header: {
-    backgroundColor: '#1B4332',
-    paddingHorizontal: 22,
-    paddingTop: 14,
-    paddingBottom: 28,
+  // MIT App Inventor title bar — dark bar with white text
+  titleBar: {
+    backgroundColor: '#2C2C2C',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderBottomWidth: 2,
+    borderBottomColor: '#111111',
   },
-  headerTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  appTitle: {
-    fontSize: 36,
-    fontWeight: '800',
+  titleBarText: {
+    fontSize: 20,
+    fontWeight: 'bold',
     color: '#FFFFFF',
-    letterSpacing: 1,
-  },
-  appSubtitle: {
-    fontSize: 13,
-    color: '#95D5B2',
-    marginTop: 3,
     letterSpacing: 0.5,
   },
-  logoBadge: {
-    width: 54,
-    height: 54,
-    borderRadius: 18,
-    backgroundColor: '#40916C',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  logoText: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    letterSpacing: 1,
+  titleBarSub: {
+    fontSize: 11,
+    color: '#AAAAAA',
+    marginTop: 1,
   },
 
   content: {
     flex: 1,
-    backgroundColor: '#F6F8F6',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    marginTop: -14,
+    backgroundColor: '#E8E8E8',
   },
   scrollContent: {
     paddingBottom: 40,
+    paddingTop: 8,
   },
 
-  scanCard: {
-    margin: 18,
-    backgroundColor: '#1B4332',
-    borderRadius: 22,
-    padding: 22,
-    shadowColor: '#1B4332',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 16,
-    elevation: 8,
+  // Main action buttons — MIT style: full-width, rectangular, no border-radius
+  mainButtonsSection: {
+    marginHorizontal: 12,
+    marginTop: 10,
+    gap: 8,
   },
-  scanCardEyebrow: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#74C69D',
-    letterSpacing: 1.5,
-    marginBottom: 6,
-  },
-  scanCardTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    lineHeight: 30,
-    marginBottom: 20,
-    letterSpacing: -0.3,
-  },
-  scanBtnRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  scanBtn: {
-    flex: 1,
+  primaryBtn: {
+    backgroundColor: '#006B3C',
+    borderWidth: 2,
+    borderColor: '#004D2B',
+    paddingVertical: 16,
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#52B788',
-    borderRadius: 14,
-    paddingVertical: 15,
-    shadowColor: '#52B788',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    elevation: 4,
+    borderRadius: 4,
   },
-  scanBtnText: {
-    fontSize: 16,
-    fontWeight: '700',
+  primaryBtnText: {
+    fontSize: 18,
+    fontWeight: 'bold',
     color: '#FFFFFF',
-    letterSpacing: 0.2,
+    letterSpacing: 0.3,
   },
-  browseBtn: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 14,
-    paddingVertical: 15,
-    paddingHorizontal: 18,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.2)',
-  },
-  browseBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-
-  statsRow: {
-    flexDirection: 'row',
-    marginHorizontal: 18,
-    gap: 10,
-    marginBottom: 4,
-  },
-  statCard: {
-    flex: 1,
+  secondaryBtn: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    paddingVertical: 18,
+    borderWidth: 2,
+    borderColor: '#006B3C',
+    paddingVertical: 16,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
-    borderTopWidth: 3,
-    borderTopColor: '#52B788',
+    borderRadius: 4,
   },
-  statNumber: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#1B4332',
-  },
-  statLabel: {
-    fontSize: 10,
-    color: '#8FA896',
-    marginTop: 3,
-    fontWeight: '600',
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
+  secondaryBtnText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#006B3C',
+    letterSpacing: 0.3,
   },
 
-  section: {
-    marginHorizontal: 18,
-    marginTop: 24,
+  // MIT App Inventor "label box" — visible bordered group container
+  labelBox: {
+    marginHorizontal: 12,
+    marginTop: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#CCCCCC',
+    borderRadius: 4,
   },
-  sectionHeader: {
+  labelBoxTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#333333',
+    backgroundColor: '#DDDDDD',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: '#CCCCCC',
+  },
+  labelBoxHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    backgroundColor: '#DDDDDD',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: '#CCCCCC',
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#1A2E1A',
-    letterSpacing: -0.2,
-  },
-  seeAll: {
+  seeAllLink: {
     fontSize: 13,
-    color: '#40916C',
-    fontWeight: '700',
+    fontWeight: 'bold',
+    color: '#006B3C',
   },
 
-  featuredCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    marginBottom: 10,
+  // Stats row inside a labelBox
+  statsRow: {
+    flexDirection: 'row',
+    paddingVertical: 14,
+    paddingHorizontal: 8,
+  },
+  statCell: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  statDivider: {
+    width: 1,
+    backgroundColor: '#DDDDDD',
+  },
+  statNumber: {
+    fontSize: 26,
+    fontWeight: 'bold',
+    color: '#006B3C',
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#555555',
+    fontWeight: '600',
+    marginTop: 2,
+    textTransform: 'uppercase',
+  },
+
+  // MIT App Inventor list item — horizontal row with left color block
+  listItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07,
-    shadowRadius: 8,
-    elevation: 3,
-    overflow: 'hidden',
+    borderBottomWidth: 1,
+    borderBottomColor: '#EEEEEE',
+    backgroundColor: '#FFFFFF',
   },
-  featuredAccent: {
-    width: 5,
+  listItemColorBlock: {
+    width: 8,
     alignSelf: 'stretch',
   },
-  featuredImage: {
-    width: 64,
-    height: 64,
-    borderRadius: 12,
-    marginLeft: 12,
-    marginVertical: 10,
+  listItemImage: {
+    width: 56,
+    height: 56,
+    marginLeft: 0,
   },
-  featuredBody: {
+  listItemBody: {
     flex: 1,
-    padding: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
   },
-  featuredName: {
+  listItemName: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#1A2E1A',
-    marginBottom: 3,
+    fontWeight: 'bold',
+    color: '#222222',
+    marginBottom: 2,
   },
-  featuredMeta: {
+  listItemMeta: {
     fontSize: 12,
-    color: '#8FA896',
-    fontWeight: '500',
+    color: '#777777',
   },
-  featuredBadge: {
-    marginRight: 14,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+  diffTag: {
+    marginRight: 12,
+    borderRadius: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
-  featuredBadgeText: {
+  diffTagText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: 'bold',
+    color: '#FFFFFF',
   },
 
-  stepsCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
-  },
+  // How It Works steps
   stepRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    gap: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    gap: 12,
   },
   stepRowBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F4F0',
+    borderBottomColor: '#EEEEEE',
   },
-  stepCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#1B4332',
+  stepNumBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 2,
+    backgroundColor: '#006B3C',
+    borderWidth: 2,
+    borderColor: '#004D2B',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  stepNumber: {
+  stepNum: {
     color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
-  stepText: {
+  stepTextBlock: {
     flex: 1,
   },
   stepLabel: {
     fontSize: 14,
-    fontWeight: '700',
-    color: '#1A2E1A',
+    fontWeight: 'bold',
+    color: '#222222',
     marginBottom: 2,
   },
   stepDesc: {
     fontSize: 12,
-    color: '#8FA896',
-    lineHeight: 17,
+    color: '#666666',
   },
 
   footer: {
     textAlign: 'center',
     fontSize: 12,
-    color: '#B2C0B4',
-    marginTop: 28,
+    color: '#888888',
+    marginTop: 20,
     marginBottom: 8,
-    fontWeight: '500',
   },
 });

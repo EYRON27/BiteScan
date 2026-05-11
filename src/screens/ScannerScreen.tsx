@@ -165,19 +165,23 @@ export default function ScannerScreen({ navigation }: ScannerScreenProps) {
 
       {/* Dark overlay */}
       <View style={styles.overlay}>
-        {/* Mode toggle */}
+        {/* MIT App Inventor-style mode toggle — blocky tab buttons */}
         <View style={styles.modeToggle}>
           <TouchableOpacity
             style={[styles.modeBtn, mode === 'barcode' && styles.modeBtnActive]}
             onPress={() => { setMode('barcode'); setScanned(false); }}
           >
-            <Text style={styles.modeBtnText}>📷  Barcode</Text>
+            <Text style={[styles.modeBtnText, mode === 'barcode' && styles.modeBtnTextActive]}>
+              📷  Barcode
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.modeBtn, mode === 'photo' && styles.modeBtnActive]}
             onPress={() => setMode('photo')}
           >
-            <Text style={styles.modeBtnText}>🍽️  Food Photo</Text>
+            <Text style={[styles.modeBtnText, mode === 'photo' && styles.modeBtnTextActive]}>
+              🍽️  Food Photo
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -207,20 +211,24 @@ export default function ScannerScreen({ navigation }: ScannerScreenProps) {
           <View style={styles.overlaySection} />
         </View>
 
-        {/* Bottom controls */}
+        {/* Bottom controls — MIT App Inventor rectangular button panel */}
         <View style={[styles.overlaySection, styles.bottomPanel]}>
-          <Text style={styles.scanHint}>
-            {mode === 'barcode'
-              ? (scanned ? 'Code detected! Loading…' : 'Align QR code or barcode within the frame')
-              : 'Point camera at a food photo or dish, then tap Identify'}
-          </Text>
+          {/* Status label — MIT App Inventor plain text label */}
+          <View style={styles.statusLabel}>
+            <Text style={styles.scanHint}>
+              {mode === 'barcode'
+                ? (scanned ? '✓ Code detected! Loading…' : 'Align QR code or barcode within the frame')
+                : 'Point camera at a food photo or dish, then tap Identify'}
+            </Text>
+          </View>
 
+          {/* Control buttons row */}
           <View style={styles.controlsRow}>
             <TouchableOpacity
               style={[styles.controlBtn, flashOn && styles.controlBtnActive]}
               onPress={() => setFlashOn((prev) => !prev)}
             >
-              <Text style={styles.controlBtnText}>{flashOn ? '🔦 Flash On' : '🔦 Flash Off'}</Text>
+              <Text style={styles.controlBtnText}>{flashOn ? '🔦 Flash ON' : '🔦 Flash OFF'}</Text>
             </TouchableOpacity>
             {mode === 'barcode' && scanned && (
               <TouchableOpacity style={styles.controlBtn} onPress={() => setScanned(false)}>
@@ -244,16 +252,18 @@ export default function ScannerScreen({ navigation }: ScannerScreenProps) {
           )}
 
           <TouchableOpacity style={styles.cancelButton} onPress={() => navigation.goBack()}>
-            <Text style={styles.cancelButtonText}>Cancel</Text>
+            <Text style={styles.cancelButtonText}>✕  Cancel</Text>
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Full-screen loading overlay while Vision API is running */}
+      {/* Full-screen loading overlay while image matching is running */}
       {capturing && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color="#52B788" />
-          <Text style={styles.loadingText}>Matching food image…</Text>
+          <View style={styles.loadingBox}>
+            <ActivityIndicator size="large" color="#006B3C" />
+            <Text style={styles.loadingText}>Matching food image…</Text>
+          </View>
         </View>
       )}
     </View>
@@ -269,51 +279,55 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#1B4332',
+    backgroundColor: '#E8E8E8',
     padding: 30,
   },
   permissionEmoji: {
-    fontSize: 64,
-    marginBottom: 20,
+    fontSize: 56,
+    marginBottom: 16,
   },
   permissionTitle: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#222222',
     marginBottom: 12,
     textAlign: 'center',
   },
   permissionText: {
-    fontSize: 15,
-    color: '#95D5B2',
+    fontSize: 14,
+    color: '#444444',
     textAlign: 'center',
-    lineHeight: 23,
-    marginBottom: 28,
+    lineHeight: 22,
+    marginBottom: 24,
   },
   grantButton: {
-    backgroundColor: '#52B788',
-    borderRadius: 16,
-    paddingVertical: 15,
-    paddingHorizontal: 40,
-    marginBottom: 14,
-    shadowColor: '#52B788',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.45,
-    shadowRadius: 8,
-    elevation: 5,
+    backgroundColor: '#006B3C',
+    borderWidth: 2,
+    borderColor: '#004D2B',
+    borderRadius: 4,
+    paddingVertical: 14,
+    paddingHorizontal: 36,
+    marginBottom: 12,
   },
   grantButtonText: {
     color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: 'bold',
   },
   cancelLink: {
     paddingVertical: 10,
+    borderWidth: 2,
+    borderColor: '#AAAAAA',
+    paddingHorizontal: 24,
+    borderRadius: 4,
+    backgroundColor: '#FFFFFF',
   },
   cancelLinkText: {
-    color: '#95D5B2',
+    color: '#444444',
     fontSize: 14,
+    fontWeight: 'bold',
   },
+
   overlay: {
     flex: 1,
     flexDirection: 'column',
@@ -338,7 +352,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 36,
     height: 36,
-    borderColor: '#52B788',
+    borderColor: '#FFFFFF',
     borderWidth: 4,
   },
   topLeft: {
@@ -346,145 +360,150 @@ const styles = StyleSheet.create({
     left: 0,
     borderRightWidth: 0,
     borderBottomWidth: 0,
-    borderTopLeftRadius: 4,
   },
   topRight: {
     top: 0,
     right: 0,
     borderLeftWidth: 0,
     borderBottomWidth: 0,
-    borderTopRightRadius: 4,
   },
   bottomLeft: {
     bottom: 0,
     left: 0,
     borderRightWidth: 0,
     borderTopWidth: 0,
-    borderBottomLeftRadius: 4,
   },
   bottomRight: {
     bottom: 0,
     right: 0,
     borderLeftWidth: 0,
     borderTopWidth: 0,
-    borderBottomRightRadius: 4,
   },
   scanningDone: {
     width: 60,
     height: 60,
-    borderRadius: 30,
-    backgroundColor: '#52B788',
+    borderRadius: 0,
+    backgroundColor: '#006B3C',
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   scanningDoneText: {
     fontSize: 30,
     color: '#FFFFFF',
-    fontWeight: '800',
+    fontWeight: 'bold',
   },
-  bottomPanel: {
-    flex: 0,
-    paddingTop: 28,
-    paddingBottom: 44,
-    paddingHorizontal: 24,
-    alignItems: 'center',
-    minHeight: 190,
-    backgroundColor: 'rgba(0,0,0,0.78)',
-  },
-  scanHint: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    textAlign: 'center',
-    marginBottom: 20,
-    lineHeight: 20,
-    opacity: 0.9,
-  },
-  controlsRow: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 18,
-  },
-  controlBtn: {
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    borderRadius: 12,
-    paddingVertical: 11,
-    paddingHorizontal: 18,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
-  },
-  controlBtnActive: {
-    backgroundColor: 'rgba(82,183,136,0.35)',
-    borderColor: '#52B788',
-  },
-  controlBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  cancelButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 28,
-  },
-  cancelButtonText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    opacity: 0.75,
-  },
-  // ── Mode toggle ───────────────────────────────────────────────────
+
+  // MIT App Inventor mode toggle — tab-style rectangular buttons
   modeToggle: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    paddingTop: 14,
-    paddingBottom: 12,
-    gap: 10,
-    backgroundColor: 'rgba(0,0,0,0.78)',
+    backgroundColor: 'rgba(0,0,0,0.88)',
+    borderBottomWidth: 2,
+    borderBottomColor: '#444444',
   },
   modeBtn: {
-    paddingVertical: 9,
-    paddingHorizontal: 22,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
+    flex: 1,
+    paddingVertical: 12,
+    alignItems: 'center',
+    borderRightWidth: 1,
+    borderRightColor: '#444444',
+    backgroundColor: '#2A2A2A',
   },
   modeBtnActive: {
-    backgroundColor: '#52B788',
-    borderColor: '#52B788',
+    backgroundColor: '#006B3C',
+    borderBottomWidth: 3,
+    borderBottomColor: '#FFFFFF',
   },
   modeBtnText: {
-    color: '#FFFFFF',
+    color: '#AAAAAA',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: 'bold',
   },
-  // ── Photo mode frame ─────────────────────────────────────────────
+  modeBtnTextActive: {
+    color: '#FFFFFF',
+  },
+
+  // Photo frame
   photoFrame: {
     width: SCAN_AREA,
     height: SCAN_AREA,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#52B788',
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
     justifyContent: 'flex-end',
     alignItems: 'center',
     paddingBottom: 12,
     backgroundColor: 'transparent',
   },
   photoFrameLabel: {
-    color: 'rgba(255,255,255,0.6)',
+    color: 'rgba(255,255,255,0.8)',
     fontSize: 13,
+    fontWeight: 'bold',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
-  // ── Capture / identify button ────────────────────────────────────
-  captureBtn: {
-    backgroundColor: '#52B788',
-    borderRadius: 16,
-    paddingVertical: 16,
-    paddingHorizontal: 40,
+
+  // Bottom control panel — MIT App Inventor dark panel with rectangular buttons
+  bottomPanel: {
+    flex: 0,
+    paddingTop: 16,
+    paddingBottom: 36,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    minHeight: 200,
+    backgroundColor: 'rgba(0,0,0,0.88)',
+    borderTopWidth: 2,
+    borderTopColor: '#444444',
+  },
+  statusLabel: {
+    width: '100%',
+    backgroundColor: '#1A1A1A',
+    borderWidth: 1,
+    borderColor: '#444444',
+    padding: 10,
     marginBottom: 14,
+    borderRadius: 2,
+  },
+  scanHint: {
+    color: '#DDDDDD',
+    fontSize: 13,
+    textAlign: 'center',
+    lineHeight: 19,
+    fontWeight: '600',
+  },
+  controlsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 14,
+  },
+  controlBtn: {
+    backgroundColor: '#2A2A2A',
+    borderWidth: 2,
+    borderColor: '#555555',
+    borderRadius: 2,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  controlBtnActive: {
+    backgroundColor: '#006B3C',
+    borderColor: '#004D2B',
+  },
+  controlBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: 'bold',
+  },
+  captureBtn: {
+    backgroundColor: '#006B3C',
+    borderWidth: 2,
+    borderColor: '#004D2B',
+    borderRadius: 4,
+    paddingVertical: 14,
+    paddingHorizontal: 40,
+    marginBottom: 12,
     minWidth: 200,
     alignItems: 'center',
-    shadowColor: '#52B788',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.45,
-    shadowRadius: 8,
-    elevation: 5,
   },
   captureBtnDisabled: {
     opacity: 0.6,
@@ -492,23 +511,48 @@ const styles = StyleSheet.create({
   captureBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: 'bold',
   },
-  // ── Full-screen loading overlay ──────────────────────────────────
+  cancelButton: {
+    paddingVertical: 10,
+    paddingHorizontal: 28,
+    borderWidth: 2,
+    borderColor: '#555555',
+    borderRadius: 2,
+    backgroundColor: '#2A2A2A',
+  },
+  cancelButtonText: {
+    color: '#DDDDDD',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+
+  // Loading overlay — MIT App Inventor modal dialog style
   loadingOverlay: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.75)',
+    backgroundColor: 'rgba(0,0,0,0.80)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 100,
   },
+  loadingBox: {
+    backgroundColor: '#F5F5F5',
+    borderWidth: 3,
+    borderColor: '#CCCCCC',
+    borderRadius: 2,
+    paddingHorizontal: 40,
+    paddingVertical: 28,
+    alignItems: 'center',
+    minWidth: 200,
+  },
   loadingText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    marginTop: 16,
+    color: '#222222',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginTop: 14,
   },
 });

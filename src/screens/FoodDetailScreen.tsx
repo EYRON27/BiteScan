@@ -44,228 +44,322 @@ export default function FoodDetailScreen({ navigation, route }: FoodDetailScreen
   }
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* Hero Banner */}
-      <View style={styles.hero}>
-        <View style={styles.heroContent}>
-          <View style={styles.categoryBadge}>
-            <Text style={styles.categoryBadgeText}>{food.category}</Text>
-          </View>
-          <Text style={styles.foodName}>{food.name}</Text>
-          <Text style={styles.foodOrigin}>🌍 {food.origin}</Text>
-          <Text style={styles.foodDescription}>{food.description}</Text>
-        </View>
-        {food.image && (
-          <Image source={food.image} style={styles.heroImage} />
-        )}
+    <View style={styles.wrapper}>
+      {/* MIT App Inventor Title Bar */}
+      <View style={styles.titleBar}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <Text style={styles.backBtnText}>◄ Back</Text>
+        </TouchableOpacity>
+        <Text style={styles.titleBarText} numberOfLines={1}>{food.name}</Text>
       </View>
 
-      {/* Quick Info Cards */}
-      <View style={styles.infoRow}>
-        <View style={styles.infoCard}>
-          <Text style={styles.infoIcon}>⏱</Text>
-          <Text style={styles.infoValue}>{food.prepTime}</Text>
-          <Text style={styles.infoLabel}>Prep</Text>
-        </View>
-        <View style={styles.infoCard}>
-          <Text style={styles.infoIcon}>🍳</Text>
-          <Text style={styles.infoValue}>{food.cookTime}</Text>
-          <Text style={styles.infoLabel}>Cook</Text>
-        </View>
-        <View style={styles.infoCard}>
-          <Text style={styles.infoIcon}>👥</Text>
-          <Text style={styles.infoValue}>{food.servings}</Text>
-          <Text style={styles.infoLabel}>Servings</Text>
-        </View>
-        <View style={[styles.infoCard, { borderColor: DIFFICULTY_COLOR[food.difficulty] }]}>
-          <Text style={styles.infoIcon}>📊</Text>
-          <Text style={[styles.infoValue, { color: DIFFICULTY_COLOR[food.difficulty] }]}>
-            {food.difficulty}
-          </Text>
-          <Text style={styles.infoLabel}>Level</Text>
-        </View>
-      </View>
-
-      {/* Ingredients Section */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>🛒 Ingredients</Text>
-          <Text style={styles.sectionCount}>{food.ingredients.filter(i => !i.startsWith('//') ).length} items</Text>
-        </View>
-        <View style={styles.ingredientsList}>
-          {food.ingredients.map((ingredient, index) => {
-            if (ingredient.startsWith('//')) {
-              // Section divider comment
-              return (
-                <Text key={index} style={styles.ingredientDivider}>
-                  {ingredient.replace('//', '').trim()}
-                </Text>
-              );
-            }
-            return (
-              <View key={index} style={styles.ingredientRow}>
-                <View style={styles.ingredientBullet} />
-                <Text style={styles.ingredientText}>{ingredient}</Text>
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+        {/* Hero Info Block — MIT App Inventor labeled info panel */}
+        <View style={styles.heroBox}>
+          <View style={styles.heroContent}>
+            <View style={styles.heroTopRow}>
+              <View style={[styles.categoryTag, { backgroundColor: DIFFICULTY_COLOR[food.difficulty] }]}>
+                <Text style={styles.categoryTagText}>{food.difficulty}</Text>
               </View>
-            );
-          })}
-        </View>
-      </View>
-
-      {/* Instructions Section */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>👨‍🍳 Instructions</Text>
-          <Text style={styles.sectionCount}>{food.instructions.length} steps</Text>
-        </View>
-        {food.instructions.map((step, index) => (
-          <View key={index} style={styles.stepCard}>
-            <View style={styles.stepNumberCircle}>
-              <Text style={styles.stepNumberText}>{index + 1}</Text>
+              <View style={styles.categoryTagOutline}>
+                <Text style={styles.categoryTagOutlineText}>{food.category}</Text>
+              </View>
             </View>
-            <Text style={styles.stepText}>{step}</Text>
+            <Text style={styles.foodName}>{food.name}</Text>
+            <Text style={styles.foodOrigin}>🌍 {food.origin}</Text>
+            <Text style={styles.foodDescription}>{food.description}</Text>
           </View>
-        ))}
-      </View>
+          {food.image && (
+            <Image source={food.image} style={styles.heroImage} />
+          )}
+        </View>
 
-      {/* Action Buttons */}
-      <View style={styles.actionRow}>
-        <TouchableOpacity
-          style={styles.scanAgainButton}
-          onPress={() => navigation.navigate('Scanner')}
-          activeOpacity={0.85}
-        >
-          <Text style={styles.scanAgainText}>📷  Scan Another</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.databaseButton}
-          onPress={() => navigation.navigate('Database')}
-          activeOpacity={0.85}
-        >
-          <Text style={styles.databaseText}>📖  Browse All</Text>
-        </TouchableOpacity>
-      </View>
+        {/* Quick Info — MIT App Inventor table grid */}
+        <View style={styles.labelBox}>
+          <Text style={styles.labelBoxTitle}>Recipe Details</Text>
+          <View style={styles.infoGrid}>
+            <View style={styles.infoCell}>
+              <Text style={styles.infoIcon}>⏱</Text>
+              <Text style={styles.infoValue}>{food.prepTime}</Text>
+              <Text style={styles.infoLabel}>Prep Time</Text>
+            </View>
+            <View style={styles.infoCellDivider} />
+            <View style={styles.infoCell}>
+              <Text style={styles.infoIcon}>🍳</Text>
+              <Text style={styles.infoValue}>{food.cookTime}</Text>
+              <Text style={styles.infoLabel}>Cook Time</Text>
+            </View>
+            <View style={styles.infoCellDivider} />
+            <View style={styles.infoCell}>
+              <Text style={styles.infoIcon}>👥</Text>
+              <Text style={styles.infoValue}>{food.servings}</Text>
+              <Text style={styles.infoLabel}>Servings</Text>
+            </View>
+          </View>
+        </View>
 
-      {/* Code Reference */}
-      <View style={styles.codeRef}>
-        <Text style={styles.codeRefLabel}>QR Code ID</Text>
-        <Text style={styles.codeRefValue}>{food.id}</Text>
-      </View>
+        {/* Ingredients — MIT App Inventor list box */}
+        <View style={styles.labelBox}>
+          <View style={styles.labelBoxHeader}>
+            <Text style={styles.labelBoxTitle}>🛒 Ingredients</Text>
+            <Text style={styles.labelBoxCount}>{food.ingredients.filter(i => !i.startsWith('//') ).length} items</Text>
+          </View>
+          <View style={styles.ingredientsList}>
+            {food.ingredients.map((ingredient, index) => {
+              if (ingredient.startsWith('//')) {
+                return (
+                  <Text key={index} style={styles.ingredientDivider}>
+                    — {ingredient.replace('//', '').trim()} —
+                  </Text>
+                );
+              }
+              return (
+                <View key={index} style={styles.ingredientRow}>
+                  <Text style={styles.ingredientBullet}>■</Text>
+                  <Text style={styles.ingredientText}>{ingredient}</Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
 
-      <View style={styles.bottomPadding} />
-    </ScrollView>
+        {/* Instructions — MIT App Inventor numbered list box */}
+        <View style={styles.labelBox}>
+          <View style={styles.labelBoxHeader}>
+            <Text style={styles.labelBoxTitle}>👨‍🍳 Instructions</Text>
+            <Text style={styles.labelBoxCount}>{food.instructions.length} steps</Text>
+          </View>
+          <View style={styles.instructionsList}>
+            {food.instructions.map((step, index) => (
+              <View key={index} style={[styles.stepRow, index < food.instructions.length - 1 && styles.stepRowBorder]}>
+                <View style={styles.stepNumBox}>
+                  <Text style={styles.stepNum}>{index + 1}</Text>
+                </View>
+                <Text style={styles.stepText}>{step}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* QR Code Reference */}
+        <View style={styles.codeRef}>
+          <Text style={styles.codeRefLabel}>QR Code ID:</Text>
+          <Text style={styles.codeRefValue}>{food.id}</Text>
+        </View>
+
+        {/* Action Buttons — MIT App Inventor rectangular buttons */}
+        <View style={styles.actionRow}>
+          <TouchableOpacity
+            style={styles.scanAgainButton}
+            onPress={() => navigation.navigate('Scanner')}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.scanAgainText}>📷  Scan Another</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.databaseButton}
+            onPress={() => navigation.navigate('Database')}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.databaseText}>📖  Browse All</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.bottomPadding} />
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrapper: {
+    flex: 1,
+    backgroundColor: '#E8E8E8',
+  },
   container: {
     flex: 1,
-    backgroundColor: '#F4F6F4',
+    backgroundColor: '#E8E8E8',
   },
   errorContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 30,
-    backgroundColor: '#F4F6F4',
+    backgroundColor: '#E8E8E8',
   },
   errorEmoji: {
-    fontSize: 60,
+    fontSize: 56,
     marginBottom: 16,
   },
   errorTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#1C2B20',
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#222222',
     marginBottom: 8,
   },
   errorDesc: {
     fontSize: 14,
-    color: '#6B8F72',
+    color: '#555555',
     textAlign: 'center',
     marginBottom: 24,
   },
   backButton: {
-    backgroundColor: '#2D6A4F',
-    borderRadius: 14,
+    backgroundColor: '#006B3C',
+    borderWidth: 2,
+    borderColor: '#004D2B',
+    borderRadius: 4,
     paddingVertical: 13,
     paddingHorizontal: 30,
   },
   backButtonText: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: 'bold',
     fontSize: 15,
   },
-  hero: {
-    backgroundColor: '#1B4332',
-    paddingTop: 24,
-    paddingBottom: 38,
-    paddingHorizontal: 20,
+
+  // MIT App Inventor title bar
+  titleBar: {
+    backgroundColor: '#2C2C2C',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderBottomWidth: 2,
+    borderBottomColor: '#111111',
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 12,
+  },
+  backBtn: {
+    backgroundColor: '#444444',
+    borderWidth: 1,
+    borderColor: '#666666',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 2,
+  },
+  backBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: 'bold',
+  },
+  titleBarText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    flex: 1,
+  },
+
+  // Hero food info panel
+  heroBox: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#CCCCCC',
+    margin: 10,
+    borderRadius: 2,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
   },
   heroContent: {
     flex: 1,
   },
-  heroImage: {
-    width: 100,
-    height: 100,
-    borderRadius: 16,
-    marginLeft: 16,
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.2)',
+  heroTopRow: {
+    flexDirection: 'row',
+    gap: 6,
+    marginBottom: 8,
   },
-  categoryBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#40916C',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    marginBottom: 12,
+  categoryTag: {
+    borderRadius: 2,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
-  categoryBadgeText: {
+  categoryTagText: {
     color: '#FFFFFF',
     fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.5,
+    fontWeight: 'bold',
+  },
+  categoryTagOutline: {
+    borderRadius: 2,
+    borderWidth: 2,
+    borderColor: '#AAAAAA',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  categoryTagOutlineText: {
+    color: '#444444',
+    fontSize: 12,
+    fontWeight: 'bold',
   },
   foodName: {
-    fontSize: 30,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    marginBottom: 8,
-    lineHeight: 36,
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#111111',
+    marginBottom: 4,
   },
   foodOrigin: {
-    fontSize: 14,
-    color: '#95D5B2',
-    marginBottom: 12,
+    fontSize: 13,
+    color: '#555555',
+    marginBottom: 8,
   },
   foodDescription: {
-    fontSize: 14,
-    color: '#D8F3DC',
-    lineHeight: 22,
+    fontSize: 13,
+    color: '#444444',
+    lineHeight: 20,
   },
-  infoRow: {
-    flexDirection: 'row',
-    marginHorizontal: 16,
-    marginTop: -20,
-    gap: 8,
+  heroImage: {
+    width: 90,
+    height: 90,
+    borderWidth: 2,
+    borderColor: '#CCCCCC',
+    marginLeft: 12,
   },
-  infoCard: {
-    flex: 1,
+
+  // MIT App Inventor label box
+  labelBox: {
+    marginHorizontal: 10,
+    marginTop: 8,
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 6,
+    borderWidth: 2,
+    borderColor: '#CCCCCC',
+    borderRadius: 2,
+  },
+  labelBoxTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#333333',
+    backgroundColor: '#DDDDDD',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderBottomWidth: 1,
+    borderBottomColor: '#CCCCCC',
+  },
+  labelBoxHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 4,
-    borderWidth: 1,
-    borderColor: 'transparent',
+    backgroundColor: '#DDDDDD',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderBottomWidth: 1,
+    borderBottomColor: '#CCCCCC',
+  },
+  labelBoxCount: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#555555',
+  },
+
+  // Info grid
+  infoGrid: {
+    flexDirection: 'row',
+    paddingVertical: 14,
+  },
+  infoCell: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  infoCellDivider: {
+    width: 1,
+    backgroundColor: '#DDDDDD',
   },
   infoIcon: {
     fontSize: 20,
@@ -273,169 +367,150 @@ const styles = StyleSheet.create({
   },
   infoValue: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#1B4332',
+    fontWeight: 'bold',
+    color: '#111111',
     textAlign: 'center',
   },
   infoLabel: {
-    fontSize: 10,
-    color: '#6B8F72',
+    fontSize: 11,
+    color: '#666666',
     marginTop: 2,
-    fontWeight: '500',
-  },
-  section: {
-    marginHorizontal: 16,
-    marginTop: 22,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1B4332',
-  },
-  sectionCount: {
-    fontSize: 13,
-    color: '#6B8F72',
+    textTransform: 'uppercase',
     fontWeight: '600',
   },
+
+  // Ingredients list
   ingredientsList: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07,
-    shadowRadius: 6,
-    elevation: 3,
+    padding: 12,
   },
   ingredientDivider: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#52B788',
+    fontWeight: 'bold',
+    color: '#006B3C',
     textTransform: 'uppercase',
     letterSpacing: 1,
-    marginTop: 12,
-    marginBottom: 8,
+    marginTop: 10,
+    marginBottom: 6,
   },
   ingredientRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 10,
+    marginBottom: 8,
   },
   ingredientBullet: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: '#52B788',
-    marginTop: 7,
-    marginRight: 10,
+    fontSize: 8,
+    color: '#006B3C',
+    marginTop: 4,
+    marginRight: 8,
     flexShrink: 0,
   },
   ingredientText: {
     fontSize: 14,
-    color: '#1C2B20',
+    color: '#222222',
     flex: 1,
-    lineHeight: 21,
+    lineHeight: 20,
   },
-  stepCard: {
+
+  // Instructions list
+  instructionsList: {
+    padding: 12,
+  },
+  stepRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07,
-    shadowRadius: 6,
-    elevation: 3,
+    paddingBottom: 12,
+    marginBottom: 12,
   },
-  stepNumberCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#2D6A4F',
+  stepRowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#EEEEEE',
+  },
+  stepNumBox: {
+    width: 30,
+    height: 30,
+    borderRadius: 2,
+    backgroundColor: '#006B3C',
+    borderWidth: 2,
+    borderColor: '#004D2B',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 14,
+    marginRight: 12,
     flexShrink: 0,
-    marginTop: 2,
+    marginTop: 1,
   },
-  stepNumberText: {
+  stepNum: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: 'bold',
   },
   stepText: {
     flex: 1,
     fontSize: 14,
-    color: '#1C2B20',
-    lineHeight: 22,
+    color: '#222222',
+    lineHeight: 21,
   },
+
+  // QR code ref
+  codeRef: {
+    marginHorizontal: 10,
+    marginTop: 8,
+    backgroundColor: '#F5F5F5',
+    borderWidth: 2,
+    borderColor: '#CCCCCC',
+    borderRadius: 2,
+    padding: 10,
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+  },
+  codeRefLabel: {
+    fontSize: 12,
+    color: '#555555',
+    fontWeight: 'bold',
+  },
+  codeRefValue: {
+    fontSize: 12,
+    color: '#222222',
+    fontWeight: '600',
+    fontFamily: 'monospace',
+  },
+
+  // Action buttons
   actionRow: {
     flexDirection: 'row',
-    marginHorizontal: 16,
-    marginTop: 22,
-    gap: 10,
+    marginHorizontal: 10,
+    marginTop: 10,
+    gap: 8,
   },
   scanAgainButton: {
     flex: 1,
-    backgroundColor: '#1B4332',
-    borderRadius: 14,
-    paddingVertical: 15,
+    backgroundColor: '#006B3C',
+    borderWidth: 2,
+    borderColor: '#004D2B',
+    borderRadius: 4,
+    paddingVertical: 14,
     alignItems: 'center',
-    shadowColor: '#1B4332',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 4,
   },
   scanAgainText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: 'bold',
   },
   databaseButton: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    paddingVertical: 15,
-    alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#2D6A4F',
+    borderColor: '#006B3C',
+    borderRadius: 4,
+    paddingVertical: 14,
+    alignItems: 'center',
   },
   databaseText: {
-    color: '#2D6A4F',
+    color: '#006B3C',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: 'bold',
   },
-  codeRef: {
-    marginHorizontal: 16,
-    marginTop: 16,
-    backgroundColor: '#E8F5EE',
-    borderRadius: 12,
-    padding: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#D8F3DC',
-  },
-  codeRefLabel: {
-    fontSize: 12,
-    color: '#52B788',
-    fontWeight: '600',
-  },
-  codeRefValue: {
-    fontSize: 12,
-    color: '#1B4332',
-    fontWeight: '700',
-  },
+
   bottomPadding: {
     height: 40,
   },
