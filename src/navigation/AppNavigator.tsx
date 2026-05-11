@@ -16,9 +16,10 @@ export default function AppNavigator() {
       <Stack.Navigator
         initialRouteName="Home"
         screenOptions={{
-          headerStyle: { backgroundColor: '#2D6A4F' },
+          headerStyle: { backgroundColor: '#336699' },
           headerTintColor: '#FFFFFF',
-          headerTitleStyle: { fontWeight: 'bold', fontSize: 18 },
+          headerTitleStyle: { fontWeight: 'bold', fontSize: 16 },
+          headerShadowVisible: false,
         }}
       >
         <Stack.Screen

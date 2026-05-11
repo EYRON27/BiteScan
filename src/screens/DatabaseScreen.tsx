@@ -45,48 +45,40 @@ export default function DatabaseScreen({ navigation }: DatabaseScreenProps) {
       <TouchableOpacity
         style={styles.card}
         onPress={() => navigation.navigate('FoodDetail', { foodId: item.id })}
-        activeOpacity={0.88}
+        activeOpacity={0.75}
       >
-        {/* Card header */}
-        <View style={[styles.cardHeader, { backgroundColor: color + '18' }]}>
-          <Text style={[styles.cardCategory, { color }]}>{item.category}</Text>
-          <View style={[styles.diffBadge, { backgroundColor: color }]}>
-            <Text style={styles.diffText}>{item.difficulty}</Text>
-          </View>
-        </View>
+        {/* Left color indicator */}
+        <View style={[styles.cardAccent, { backgroundColor: color }]} />
 
-        {/* Card body */}
-        <View style={styles.cardBody}>
-          <View style={styles.cardBodyRow}>
-            <View style={styles.cardBodyText}>
-              <Text style={styles.cardName}>{item.name}</Text>
-              <Text style={styles.cardDesc} numberOfLines={2}>{item.description}</Text>
-            </View>
+        {/* Card content */}
+        <View style={styles.cardContent}>
+          <View style={styles.cardTopRow}>
+            <Text style={styles.cardName}>{item.name}</Text>
             {item.image && (
               <Image source={item.image} style={styles.cardImage} />
             )}
           </View>
-          <View style={styles.metaRow}>
-            <View style={styles.metaPill}>
-              <Text style={styles.metaPillText}>{item.origin}</Text>
-            </View>
-            <View style={styles.metaPill}>
-              <Text style={styles.metaPillText}>{item.cookTime}</Text>
-            </View>
-            <View style={styles.metaPill}>
-              <Text style={styles.metaPillText}>Serves {item.servings}</Text>
-            </View>
-          </View>
-        </View>
+          <Text style={styles.cardDesc} numberOfLines={2}>{item.description}</Text>
 
-        {/* Card footer */}
-        <View style={styles.cardFooter}>
-          <Text style={styles.cardFooterText}>
-            {item.ingredients.length} ingredients  |  {item.instructions.length} steps
-          </Text>
-          <View style={styles.arrowCircle}>
-            <Text style={styles.arrowText}>{'>'}</Text>
+          {/* Meta row */}
+          <View style={styles.metaRow}>
+            <View style={styles.metaTag}>
+              <Text style={styles.metaTagText}>{item.category}</Text>
+            </View>
+            <View style={styles.metaTag}>
+              <Text style={styles.metaTagText}>{item.origin}</Text>
+            </View>
+            <View style={styles.metaTag}>
+              <Text style={styles.metaTagText}>{item.cookTime}</Text>
+            </View>
+            <View style={[styles.metaTag, { backgroundColor: color }]}>
+              <Text style={[styles.metaTagText, { color: '#FFFFFF' }]}>{item.difficulty}</Text>
+            </View>
           </View>
+
+          <Text style={styles.cardFooter}>
+            {item.ingredients.length} ingredients  ·  {item.instructions.length} steps
+          </Text>
         </View>
       </TouchableOpacity>
     );
@@ -101,55 +93,64 @@ export default function DatabaseScreen({ navigation }: DatabaseScreenProps) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" backgroundColor="#E8E8E8" />
 
-      {/* Search Bar */}
+      {/* MIT App Inventor-style Title Bar */}
+      <View style={styles.titleBar}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <Text style={styles.backBtnText}>◄ Back</Text>
+        </TouchableOpacity>
+        <Text style={styles.titleBarText}>Recipe Database</Text>
+      </View>
+
+      {/* Search Bar — MIT App Inventor plain input style */}
       <View style={styles.searchWrapper}>
+        <Text style={styles.searchLabel}>Search:</Text>
         <View style={styles.searchBar}>
           <TextInput
             style={styles.searchInput}
-            placeholder="Search recipes, origins..."
-            placeholderTextColor="#A0ADB4"
+            placeholder="Recipe name, origin..."
+            placeholderTextColor="#999999"
             value={query}
             onChangeText={setQuery}
             returnKeyType="search"
           />
           {query.length > 0 && (
             <TouchableOpacity onPress={() => setQuery('')} style={styles.clearBtn}>
-              <Text style={styles.clearBtnText}>X</Text>
+              <Text style={styles.clearBtnText}>✕</Text>
             </TouchableOpacity>
           )}
         </View>
       </View>
 
-      {/* Category Filter Chips */}
-      <View style={styles.chipRowWrapper}>
+      {/* Category Filter — MIT App Inventor horizontal button group */}
+      <View style={styles.filterWrapper}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chipRow}
+          contentContainerStyle={styles.filterRow}
         >
           {ALL_CATEGORIES.map((cat) => {
             const active = activeCategory === cat;
             return (
               <TouchableOpacity
                 key={cat}
-                style={[styles.chip, active && styles.chipActive]}
+                style={[styles.filterBtn, active && styles.filterBtnActive]}
                 onPress={() => setActiveCategory(cat)}
-                activeOpacity={0.8}
+                activeOpacity={0.75}
               >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>{cat}</Text>
+                <Text style={[styles.filterBtnText, active && styles.filterBtnTextActive]}>{cat}</Text>
               </TouchableOpacity>
             );
           })}
         </ScrollView>
       </View>
 
-      {/* Results Count */}
+      {/* Results count */}
       <View style={styles.resultsRow}>
         <Text style={styles.resultsCount}>
-          {filteredItems.length} {filteredItems.length === 1 ? 'recipe' : 'recipes'}
-          {activeCategory !== 'All' ? ` in ${activeCategory}` : ''}
+          Showing {filteredItems.length} {filteredItems.length === 1 ? 'recipe' : 'recipes'}
+          {activeCategory !== 'All' ? ` · ${activeCategory}` : ''}
         </Text>
       </View>
 
@@ -164,14 +165,14 @@ export default function DatabaseScreen({ navigation }: DatabaseScreenProps) {
         keyboardShouldPersistTaps="handled"
       />
 
-      {/* Bottom Scan Button */}
+      {/* Bottom Scan Button — MIT App Inventor full-width action button */}
       <View style={styles.bottomBar}>
         <TouchableOpacity
           style={styles.scanBtn}
           onPress={() => navigation.navigate('Scanner')}
-          activeOpacity={0.88}
+          activeOpacity={0.75}
         >
-          <Text style={styles.scanBtnText}>Scan Food</Text>
+          <Text style={styles.scanBtnText}>📷  Scan Food</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -181,243 +182,238 @@ export default function DatabaseScreen({ navigation }: DatabaseScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F6F8F6',
+    backgroundColor: '#E8E8E8',
   },
 
-  searchWrapper: {
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 12,
-    backgroundColor: '#FFFFFF',
-  },
-  searchBar: {
+  // MIT App Inventor title bar
+  titleBar: {
+    backgroundColor: '#2C2C2C',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderBottomWidth: 2,
+    borderBottomColor: '#111111',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F0F4F0',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    gap: 10,
+    gap: 12,
+  },
+  backBtn: {
+    backgroundColor: '#444444',
+    borderWidth: 1,
+    borderColor: '#666666',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 2,
+  },
+  backBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: 'bold',
+  },
+  titleBarText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+  },
+
+  // Search input — MIT App Inventor plain bordered input
+  searchWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 2,
+    borderBottomColor: '#CCCCCC',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 8,
+  },
+  searchLabel: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#333333',
+  },
+  searchBar: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#AAAAAA',
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 10,
+    gap: 8,
   },
   searchInput: {
     flex: 1,
-    fontSize: 15,
-    color: '#1A2E1A',
-    padding: 0,
+    fontSize: 14,
+    color: '#222222',
+    paddingVertical: 7,
   },
   clearBtn: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: '#CDD8CD',
-    justifyContent: 'center',
-    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    backgroundColor: '#DDDDDD',
+    borderWidth: 1,
+    borderColor: '#AAAAAA',
   },
   clearBtnText: {
-    fontSize: 11,
-    color: '#4A6B50',
-    fontWeight: '700',
+    fontSize: 12,
+    color: '#444444',
+    fontWeight: 'bold',
   },
 
-  chipRowWrapper: {
-    backgroundColor: '#FFFFFF',
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: '#EEF2EE',
+  // Category filter buttons — MIT App Inventor button group
+  filterWrapper: {
+    backgroundColor: '#DDDDDD',
+    borderBottomWidth: 2,
+    borderBottomColor: '#CCCCCC',
+    paddingVertical: 6,
   },
-  chipRow: {
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    gap: 8,
+  filterRow: {
+    paddingHorizontal: 12,
     flexDirection: 'row',
+    gap: 6,
   },
-  chip: {
-    paddingHorizontal: 18,
-    paddingVertical: 9,
-    borderRadius: 24,
-    backgroundColor: '#F0F4F0',
-    borderWidth: 1.5,
-    borderColor: '#DDE8DD',
+  filterBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderWidth: 2,
+    borderColor: '#AAAAAA',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 2,
   },
-  chipActive: {
-    backgroundColor: '#1B4332',
-    borderColor: '#1B4332',
+  filterBtnActive: {
+    backgroundColor: '#006B3C',
+    borderColor: '#004D2B',
   },
-  chipText: {
+  filterBtnText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#4A6B50',
+    fontWeight: 'bold',
+    color: '#333333',
   },
-  chipTextActive: {
+  filterBtnTextActive: {
     color: '#FFFFFF',
   },
 
+  // Results count
   resultsRow: {
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: '#F0F0F0',
+    borderBottomWidth: 1,
+    borderBottomColor: '#DDDDDD',
   },
   resultsCount: {
     fontSize: 12,
+    color: '#555555',
     fontWeight: '600',
-    color: '#8FA896',
-    letterSpacing: 0.3,
-    textTransform: 'uppercase',
   },
 
   listContent: {
-    paddingHorizontal: 16,
-    paddingBottom: 110,
-    paddingTop: 2,
+    padding: 10,
+    paddingBottom: 90,
   },
 
+  // MIT App Inventor list card — flat with left accent bar
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    marginBottom: 14,
-    shadowColor: '#1B4332',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 4,
-    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: '#CCCCCC',
+    marginBottom: 8,
+    flexDirection: 'row',
+    borderRadius: 2,
   },
-  cardHeader: {
+  cardAccent: {
+    width: 6,
+  },
+  cardContent: {
+    flex: 1,
+    padding: 12,
+  },
+  cardTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  cardCategory: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-  },
-  diffBadge: {
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  diffText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  cardBody: {
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    paddingTop: 2,
-  },
-  cardBodyRow: {
-    flexDirection: 'row',
     alignItems: 'flex-start',
-  },
-  cardBodyText: {
-    flex: 1,
+    marginBottom: 4,
   },
   cardImage: {
-    width: 56,
-    height: 56,
-    borderRadius: 10,
-    marginLeft: 10,
-    marginTop: 2,
+    width: 50,
+    height: 50,
+    borderWidth: 1,
+    borderColor: '#DDDDDD',
+    marginLeft: 8,
   },
   cardName: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: '#1A2E1A',
-    marginBottom: 4,
-    letterSpacing: -0.2,
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#111111',
+    flex: 1,
   },
   cardDesc: {
     fontSize: 13,
-    color: '#6B8F72',
-    lineHeight: 19,
-    marginBottom: 10,
+    color: '#555555',
+    lineHeight: 18,
+    marginBottom: 8,
   },
   metaRow: {
     flexDirection: 'row',
-    gap: 6,
     flexWrap: 'wrap',
+    gap: 4,
+    marginBottom: 8,
   },
-  metaPill: {
-    backgroundColor: '#F0F4F0',
-    borderRadius: 8,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+  metaTag: {
+    backgroundColor: '#EEEEEE',
+    borderWidth: 1,
+    borderColor: '#CCCCCC',
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 2,
   },
-  metaPillText: {
+  metaTagText: {
     fontSize: 11,
-    color: '#4A6B50',
     fontWeight: '600',
+    color: '#444444',
   },
   cardFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#F0F4F0',
-  },
-  cardFooterText: {
     fontSize: 12,
-    color: '#9DB8A3',
-    fontWeight: '500',
-  },
-  arrowCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#E8F5EE',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  arrowText: {
-    fontSize: 14,
-    color: '#2D6A4F',
-    fontWeight: '800',
+    color: '#888888',
   },
 
   emptyContainer: {
     alignItems: 'center',
-    paddingTop: 60,
+    paddingTop: 50,
   },
   emptyTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1A2E1A',
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333333',
     marginBottom: 6,
   },
   emptyDesc: {
-    fontSize: 14,
-    color: '#6B8F72',
-    textAlign: 'center',
+    fontSize: 13,
+    color: '#666666',
   },
 
+  // Bottom action bar — MIT App Inventor full-width button
   bottomBar: {
     position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 24,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#E8E8E8',
+    borderTopWidth: 2,
+    borderTopColor: '#CCCCCC',
+    padding: 10,
   },
   scanBtn: {
+    backgroundColor: '#006B3C',
+    borderWidth: 2,
+    borderColor: '#004D2B',
+    paddingVertical: 14,
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#1B4332',
-    borderRadius: 18,
-    paddingVertical: 17,
-    shadowColor: '#1B4332',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.4,
-    shadowRadius: 14,
-    elevation: 8,
+    borderRadius: 4,
   },
   scanBtnText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: 'bold',
     color: '#FFFFFF',
-    letterSpacing: 0.3,
   },
 });
